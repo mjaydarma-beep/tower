@@ -1,0 +1,23 @@
+Backend & Dashboard Install (Step-by-Step)
+
+Prereqs:
+- Node.js 20+ and npm
+- MQTT reachable at mqtt://172.245.63.236:1833 (default)
+
+Backend (API + WebSocket):
+1) cd backend
+2) Install deps: npm install
+3) Copy env: cp .env.example .env
+4) If needed, edit .env (MQTT_URL, PORT, DB_PATH)
+5) Dev mode: npm run dev
+6) Prod build/start: npm run build && npm start
+
+Dashboard (React + Vite):
+1) cd dashboard
+2) Install deps: npm install
+3) Copy env: cp .env.example .env
+4) Set VITE_API_URL and VITE_WS_URL to your backend (e.g., http://localhost:4000 and ws://localhost:4000/ws)
+5) Dev mode: npm run dev
+6) Build for deploy: npm run build (output in dist/)
+
+Order: start backend first, then dashboard. Ensure backend can reach MQTT broker.

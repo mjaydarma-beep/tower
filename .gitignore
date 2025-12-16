@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Builds / dist
+backend/dist/
+dashboard/dist/
+
+# Envs and logs
+*.log
+*.env
+
+# Python venvs
+controller-agent/.venv/
+
+# OS/Editor
+.DS_Store
+Thumbs.db

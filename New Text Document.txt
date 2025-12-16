@@ -1,0 +1,9 @@
+
+Raspberry Pi 4 4gb
+	GPS
+	TEMPsensor
+	enclouse open sensor
+	dry contact output 2
+	LED Board hub 75E
+	Led Beacon trigger
+	Loud Speaker

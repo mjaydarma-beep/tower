@@ -1,0 +1,26 @@
+{
+  "deviceId": "",
+  "broker": "mqtt://172.245.63.236:1833",
+  "gpio": {
+    "enclosure_sensor": 17,
+    "call_button": 27,
+    "dry_contact_1": 22,
+    "dry_contact_2": 23,
+    "beacon": 24
+  },
+  "rtsp": {
+    "streamUrl": "rtsp://camera/stream",
+    "ptz": {
+      "host": "192.168.1.50",
+      "user": "admin",
+      "password": "password"
+    }
+  },
+  "mppt": {
+    "port": "/dev/ttyUSB0"
+  },
+  "led_board": {
+    "command": null
+  },
+  "simulate": true
+}

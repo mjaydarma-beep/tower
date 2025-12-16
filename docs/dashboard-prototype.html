@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Beach Guard Tower Network - Fremantle Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root{--bg:#020617;--bg2:#02081a;--border:#111827;--accent:#22c55e;--danger:#ef4444;--text:#e5e7eb;--muted:#9ca3af;}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#0f172a,#020617 60%,#000);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);display:flex;flex-direction:column;height:100vh}
+    .topbar{height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:#020617}
+    .logo{width:28px;height:28px;border-radius:9px;background:radial-gradient(circle at 30% 0,#22c55e,#16a34a 50%,#052e16);display:flex;align-items:center;justify-content:center;font-weight:800;color:#022c22}
+    .title{font-size:16px;font-weight:700} .subtitle{font-size:12px;color:#64748b}
+    .pill{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:999px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:#bbf7d0;font-size:11px}
+    .pill-dot{width:7px;height:7px;border-radius:999px;background:#22c55e;box-shadow:0 0 8px rgba(34,197,94,.9)}
+    .shell{flex:1;display:flex;overflow:hidden}
+    .sidebar{width:300px;border-right:1px solid var(--border);background:#020617;padding:12px;display:flex;flex-direction:column;gap:10px}
+    .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6b7280;margin-bottom:4px}
+    .list{flex:1;overflow:auto;padding-right:4px}
+    .item{padding:9px;border-radius:10px;margin-bottom:6px;background:#020617;border:1px solid transparent;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+    .item:hover{border-color:#334155;background:#02081a}
+    .item.active{border-color:var(--accent);background:rgba(34,197,94,.1)}
+    .meta{font-size:11px;color:var(--muted)}
+    .dot{width:10px;height:10px;border-radius:999px;margin-top:4px;box-shadow:0 0 8px rgba(0,0,0,.4)}
+    .dot.on{background:var(--accent)} .dot.off{background:var(--danger)}
+    .main{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+    .mapcard{border:1px solid var(--border);border-radius:12px;background:#020617;padding:8px;box-shadow:0 14px 40px rgba(15,23,42,.8)}
+    #map{width:100%;height:55vh;border-radius:10px;overflow:hidden}
+    .card{border:1px solid var(--border);border-radius:12px;background:#020617;padding:10px;flex:1;min-height:0;overflow:auto}
+    .ctitle{font-weight:700;font-size:13px;margin-bottom:4px}
+    .logs{font-size:11px;color:var(--muted);line-height:1.4}
+    .popup{font-size:12px;color:#e5e7eb;min-width:240px}
+    .popup .row{display:flex;justify-content:space-between;margin:2px 0}
+    .popup .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .popup .btn{border-radius:999px;border:1px solid #374151;padding:4px 8px;background:#020617;color:#e5e7eb;font-size:11px;cursor:pointer}
+    .popup .btn.primary{border-color:transparent;background:linear-gradient(135deg,#22c55e,#16a34a);color:#052e16;font-weight:800}
+    .device-dot{display:flex;align-items:center;justify-content:center}
+    .device-dot span{display:block;width:12px;height:12px;border-radius:50%;border:2px solid #0f172a;box-shadow:0 0 0 2px rgba(0,0,0,0.2)}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:16px}
+    .overlay.open{display:flex}
+    .panel{background:#0b1221;border:1px solid var(--border);border-radius:14px;max-width:760px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 30px 90px rgba(0,0,0,.8);padding:14px}
+    .panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+    .tile{border:1px solid var(--border);border-radius:10px;padding:10px;background:#020617}
+    .tile h4{margin:0 0 6px;font-size:13px}
+    .grid-btns{display:flex;flex-wrap:wrap;gap:6px}
+    .small-btn{border-radius:8px;border:1px solid #334155;background:#0f172a;color:#e5e7eb;padding:6px 8px;font-size:11px;cursor:pointer}
+    .small-btn.primary{border-color:transparent;background:linear-gradient(135deg,#22c55e,#16a34a);color:#052e16;font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="logo">BG</div>
+      <div>
+        <div class="title">Beach Guard Tower Network</div>
+        <div class="subtitle">Fremantle AU · Prototype</div>
+      </div>
+    </div>
+    <div class="pill"><span class="pill-dot"></span> Live feed</div>
+  </div>
+
+  <div class="shell">
+    <div class="sidebar">
+      <div class="label">Towers</div>
+      <div class="list" id="tower-list"></div>
+    </div>
+    <div class="main">
+      <div class="mapcard"><div id="map"></div></div>
+      <div class="card">
+        <div class="ctitle">Recent events (simulated)</div>
+        <div class="logs" id="logs">No events yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="title" id="ov-name">Tower</div>
+          <div class="subtitle" id="ov-meta"></div>
+        </div>
+        <button class="small-btn" onclick="closeOverlay()">Close</button>
+      </div>
+      <div class="controls">
+        <div class="tile">
+          <h4>PTZ</h4>
+          <div class="grid-btns">
+            <button class="small-btn" onclick="logEvent('PTZ up')">Up</button>
+            <button class="small-btn" onclick="logEvent('PTZ down')">Down</button>
+            <button class="small-btn" onclick="logEvent('PTZ left')">Left</button>
+            <button class="small-btn" onclick="logEvent('PTZ right')">Right</button>
+            <button class="small-btn" onclick="logEvent('Zoom in')">Zoom in</button>
+            <button class="small-btn" onclick="logEvent('Zoom out')">Zoom out</button>
+            <button class="small-btn" onclick="logEvent('Home preset')">Home</button>
+          </div>
+        </div>
+        <div class="tile">
+          <h4>Voice</h4>
+          <div class="grid-btns">
+            <button class="small-btn primary" onclick="logEvent('Voice 1')">Preset 1</button>
+            <button class="small-btn primary" onclick="logEvent('Voice 2')">Preset 2</button>
+            <button class="small-btn primary" onclick="logEvent('Voice 3')">Preset 3</button>
+          </div>
+        </div>
+        <div class="tile">
+          <h4>LED</h4>
+          <div class="grid-btns">
+            <button class="small-btn" onclick="logEvent('LED: Assist on way')">Assist</button>
+            <button class="small-btn" onclick="logEvent('LED: Evacuate')">Evacuate</button>
+            <button class="small-btn" onclick="logEvent('LED: All clear')">All clear</button>
+          </div>
+        </div>
+        <div class="tile">
+          <h4>Outputs</h4>
+          <div class="grid-btns">
+            <button class="small-btn" onclick="logEvent('Dry contact 1 toggle')">Dry 1</button>
+            <button class="small-btn" onclick="logEvent('Dry contact 2 toggle')">Dry 2</button>
+            <button class="small-btn" onclick="logEvent('Beacon toggle')">Beacon</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const towers = [
+    { id:'tower-01', name:'Fremantle North', online:true, lat:-32.0569, lon:115.7439, temp:24.2, signal:4, stream:'https://example.com/rtsp-placeholder' },
+    { id:'tower-02', name:'Fremantle South', online:true, lat:-32.0495, lon:115.7430, temp:23.8, signal:3, stream:'https://example.com/rtsp-placeholder' }
+  ];
+  const map = L.map('map', { zoomControl:true }).setView([-32.0535,115.7435], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+  function dotIcon(on){ return L.divIcon({ className:'device-dot', html:`<span style="background:${on?'#22c55e':'#ef4444'};"></span>`, iconSize:[14,14], iconAnchor:[7,7] }); }
+  const markers = [];
+  towers.forEach((t, idx) => {
+    const m = L.marker([t.lat,t.lon], { icon: dotIcon(t.online) }).addTo(map);
+    m.bindPopup(makePopup(t));
+    markers.push({ id:t.id, marker:m });
+  });
+  function makePopup(t){
+    const bars = Array.from({length:4}).map((_,i)=>`<span style="display:inline-block;width:3px;height:8px;border-radius:999px;margin-right:2px;background:${i<t.signal?'#22c55e':'#4b5563'}"></span>`).join('');
+    return `<div class="popup">
+      <div class="row"><strong>${t.name}</strong><span style="color:${t.online?'#22c55e':'#ef4444'}">${t.online?'Online':'Offline'}</span></div>
+      <div class="row"><span>GPS</span><span>${t.lat.toFixed(4)}, ${t.lon.toFixed(4)}</span></div>
+      <div class="row"><span>Temp</span><span>${t.temp} C</span></div>
+      <div class="row"><span>Signal</span><span>${bars}</span></div>
+      <div class="btns">
+        <button class="btn primary" onclick="openOverlay('${t.id}')">Open control</button>
+        <button class="btn" onclick="logEvent('Snapshot ${t.id}')">Snapshot</button>
+        <button class="btn" onclick="logEvent('LED message ${t.id}')">LED</button>
+      </div>
+    </div>`;
+  }
+  function renderList(){
+    const list = document.getElementById('tower-list');
+    list.innerHTML = '';
+    towers.forEach((t, i) => {
+      const div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML = `<div><div>${t.name}</div><div class="meta">${t.lat.toFixed(4)}, ${t.lon.toFixed(4)}</div></div><div class="dot ${t.online?'on':'off'}"></div>`;
+      div.onclick = () => { map.setView([t.lat,t.lon], 15); markers[i].marker.openPopup(); };
+      list.appendChild(div);
+    });
+  }
+  renderList();
+  function logEvent(msg){
+    const logs = document.getElementById('logs');
+    const ts = new Date().toLocaleTimeString();
+    logs.innerHTML = `<div>[${ts}] ${msg}</div>` + logs.innerHTML;
+  }
+  function openOverlay(id){
+    const t = towers.find(x=>x.id===id);
+    if(!t) return;
+    document.getElementById('ov-name').textContent = t.name;
+    document.getElementById('ov-meta').textContent = `${t.lat.toFixed(4)}, ${t.lon.toFixed(4)} · ${t.online?'Online':'Offline'}`;
+    document.getElementById('overlay').classList.add('open');
+  }
+  function closeOverlay(){ document.getElementById('overlay').classList.remove('open'); }
+</script>
+</body>
+</html>
